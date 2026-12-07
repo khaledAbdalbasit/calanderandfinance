@@ -101,10 +101,20 @@ function renderSuggestions() {
 function renderSummary(list) {
   const income = sum(list, "income");
   const expense = sum(list, "expense");
+  let carryover = 0;
+
+  if (!state.allTime) {
+    const periodStart = selectedYear() + "-" + String(selectedMonth() + 1).padStart(2, "0") + "-01";
+    const previousTransactions = state.transactions.filter(tx => tx.transaction_date < periodStart);
+    carryover = Math.max(0, sum(previousTransactions, "income") - sum(previousTransactions, "expense"));
+  }
+
+  const availableBalance = carryover + income - expense;
   $("incomeTotal").textContent = money(income);
   $("expenseTotal").textContent = money(expense);
-  $("balanceTotal").textContent = money(income - expense);
-  $("balanceTotal").className = income >= expense ? "positive" : "negative";
+  $("carryoverTotal").textContent = money(carryover);
+  $("balanceTotal").textContent = money(availableBalance);
+  $("balanceTotal").className = availableBalance >= 0 ? "positive" : "negative";
   $("transactionsCount").textContent = money(list.length).replace(" ج.م", "");
 }
 function renderCategories(list) {
